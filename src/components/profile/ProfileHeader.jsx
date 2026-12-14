@@ -1,12 +1,10 @@
 import { useId } from "react";
-import { FaCamera } from "react-icons/fa";
-import Spinner from "../common/Spinner";
-import UserAvatar from "../common/UserAvatar";
-
-const secondaryButton =
-  "px-4 py-1.5 rounded-lg bg-gray-100 hover:bg-gray-200 text-sm font-semibold transition disabled:opacity-50";
-const primaryButton =
-  "px-5 py-1.5 rounded-lg bg-[#0095f6] hover:bg-[#1877f2] text-white text-sm font-semibold transition disabled:opacity-50";
+import { Camera, Check, Share2, UserPlus } from "lucide-react";
+import Button from "../ui/Button";
+import Card from "../ui/Card";
+import SafeImage from "../ui/SafeImage";
+import Spinner from "../ui/Spinner";
+import UserAvatar from "../ui/UserAvatar";
 
 export default function ProfileHeader({
   user,
@@ -28,68 +26,74 @@ export default function ProfileHeader({
   }
 
   return (
-    <section className="flex flex-col sm:flex-row items-center gap-6 sm:gap-16 py-6">
-      <div className="relative">
-        <UserAvatar user={user} size="lg" ring />
-        {isMe && (
-          <>
-            <label
-              htmlFor={photoInputId}
-              aria-label="Change profile photo"
-              className="absolute bottom-1 right-1 w-9 h-9 rounded-full bg-[#0095f6] hover:bg-[#1877f2] text-white flex items-center justify-center cursor-pointer border-2 border-white transition"
-            >
-              {isUploading ? <Spinner /> : <FaCamera />}
-            </label>
-            <input id={photoInputId} type="file" accept="image/*" hidden onChange={handleFileChange} />
-          </>
+    <Card className="overflow-hidden">
+      {/* Cover banner */}
+      <div className="relative h-32 overflow-hidden bg-brand-gradient sm:h-44">
+        {user?.cover ? (
+          <SafeImage src={user.cover} alt="" className="size-full object-cover" />
+        ) : (
+          <div aria-hidden="true" className="absolute inset-0 bg-[radial-gradient(circle_at_20%_20%,rgba(255,255,255,0.25),transparent_45%)]" />
         )}
       </div>
 
-      <div className="flex-1 w-full">
-        <div className="flex flex-wrap items-center gap-3 justify-center sm:justify-start">
-          <h1 className="text-xl font-light">{user?.username}</h1>
-          {isMe ? (
-            <label htmlFor={photoInputId} className={`${secondaryButton} cursor-pointer`}>
-              Edit photo
-            </label>
-          ) : (
-            <button
-              type="button"
-              onClick={onToggleFollow}
-              disabled={isFollowPending}
-              aria-pressed={isFollowing}
-              className={isFollowing ? secondaryButton : primaryButton}
-            >
-              {isFollowing ? "Following" : "Follow"}
-            </button>
-          )}
-          <button type="button" onClick={onShare} className={secondaryButton}>
-            Share profile
-          </button>
+      <div className="px-5 pb-5 sm:px-6">
+        <div className="-mt-12 flex items-end justify-between gap-3 sm:-mt-16">
+          <div className="relative">
+            <UserAvatar user={user} size="lg" className="rounded-full ring-4 ring-surface" />
+            {isMe && (
+              <>
+                <label
+                  htmlFor={photoInputId}
+                  aria-label="Change profile photo"
+                  className="absolute bottom-1 right-1 grid size-9 cursor-pointer place-items-center rounded-full bg-accent text-accent-foreground shadow-md ring-4 ring-surface transition hover:scale-105"
+                >
+                  {isUploading ? <Spinner /> : <Camera className="size-4" />}
+                </label>
+                <input id={photoInputId} type="file" accept="image/*" hidden onChange={handleFileChange} />
+              </>
+            )}
+          </div>
+
+          <div className="flex gap-2 pb-1">
+            <Button variant="outline" size="icon" onClick={onShare} aria-label="Share profile">
+              <Share2 className="size-4" />
+            </Button>
+            {!isMe && (
+              <Button
+                variant={isFollowing ? "outline" : "gradient"}
+                onClick={onToggleFollow}
+                isLoading={isFollowPending}
+                aria-pressed={isFollowing}
+                className="min-w-28"
+              >
+                {isFollowing ? <Check className="size-4" /> : <UserPlus className="size-4" />}
+                {isFollowing ? "Following" : "Follow"}
+              </Button>
+            )}
+          </div>
         </div>
 
-        <dl className="flex justify-center sm:justify-start gap-8 mt-5 text-sm">
-          <Stat label="posts" value={postsCount} />
-          <Stat label="followers" value={user?.followersCount} />
-          <Stat label="following" value={user?.followingCount} />
+        <div className="mt-4">
+          <h1 className="text-xl font-bold tracking-tight sm:text-2xl">{user?.name}</h1>
+          <p className="text-sm text-muted">@{user?.username}</p>
+          {isMe && user?.email && <p className="mt-1 text-sm text-muted">{user.email}</p>}
+        </div>
+
+        <dl className="mt-5 grid grid-cols-3 divide-x divide-border rounded-xl bg-background-secondary py-3 text-center">
+          <Stat label="Posts" value={postsCount} />
+          <Stat label="Followers" value={user?.followersCount} />
+          <Stat label="Following" value={user?.followingCount} />
         </dl>
-
-        <div className="mt-4 text-sm text-center sm:text-left">
-          <p className="font-semibold">{user?.name}</p>
-          {isMe && user?.email && <p className="text-gray-500">{user.email}</p>}
-        </div>
       </div>
-    </section>
+    </Card>
   );
 }
 
 function Stat({ label, value }) {
   return (
-    <div className="flex gap-1">
-      <dt className="sr-only">{label}</dt>
-      <dd>
-        <b>{value ?? 0}</b> {label}
-      </dd>
+    <div className="flex flex-col-reverse">
+      <dt className="text-xs text-muted">{label}</dt>
+      <dd className="text-lg font-bold tabular-nums">{value ?? 0}</dd>
     </div>
   );
 }

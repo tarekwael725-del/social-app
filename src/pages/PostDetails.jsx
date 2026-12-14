@@ -1,20 +1,41 @@
 import { useQuery } from "@tanstack/react-query";
-import { useParams } from "react-router-dom";
+import { ArrowLeft, MessagesSquare } from "lucide-react";
+import { useNavigate, useParams } from "react-router-dom";
 import { getComments } from "../api/comments.api";
 import { getPost } from "../api/posts.api";
 import CommentForm from "../components/comments/CommentForm";
 import CommentItem from "../components/comments/CommentItem";
-import ErrorState from "../components/common/ErrorState";
-import Loader from "../components/common/Loader";
+import PageContainer from "../components/layout/PageContainer";
 import PostActions from "../components/posts/PostActions";
+import PostContent from "../components/posts/PostContent";
 import PostHeader from "../components/posts/PostHeader";
+import PostSkeleton from "../components/posts/PostSkeleton";
+import Button from "../components/ui/Button";
+import Card from "../components/ui/Card";
+import EmptyState from "../components/ui/EmptyState";
+import ErrorState from "../components/ui/ErrorState";
+import Skeleton from "../components/ui/Skeleton";
 import { useAuth } from "../hooks/useAuth";
 import { useToggleLike } from "../hooks/usePostMutations";
 import { queryKeys } from "../lib/queryKeys";
 import { shareLink } from "../lib/share";
 
+function CommentsSkeleton() {
+  return (
+    <div className="space-y-3 p-4">
+      {[0, 1].map((i) => (
+        <div key={i} className="flex gap-2.5">
+          <Skeleton className="size-9 rounded-full" />
+          <Skeleton className="h-14 flex-1 rounded-2xl" />
+        </div>
+      ))}
+    </div>
+  );
+}
+
 export default function PostDetails() {
   const { id } = useParams();
+  const navigate = useNavigate();
   const { userId } = useAuth();
   const like = useToggleLike();
 
@@ -30,51 +51,64 @@ export default function PostDetails() {
     select: (res) => res?.data?.data?.comments ?? [],
   });
 
-  if (isLoading) return <Loader />;
-  if (isError) return <ErrorState error={error} onRetry={refetch} />;
-  if (!post) return <ErrorState error={{ message: "This post is no longer available." }} />;
-
-  const isOwner = post.user?._id === userId;
-  const isLiked = Boolean(userId && post.likes?.includes(userId));
+  const isOwner = post?.user?._id === userId;
+  const isLiked = Boolean(userId && post?.likes?.includes(userId));
 
   return (
-    <div className="px-2 py-6">
-      <article className="w-full max-w-md mx-auto bg-white border border-gray-200 rounded-md">
-        <PostHeader user={post.user} createdAt={post.createdAt} isOwner={isOwner} />
+    <PageContainer>
+      <Button variant="ghost" size="sm" onClick={() => navigate(-1)} className="-ml-1 mb-3 text-muted">
+        <ArrowLeft className="size-4" /> Back
+      </Button>
 
-        {post.image && <img src={post.image} alt="Post" className="w-full aspect-square object-cover" />}
+      {isLoading ? (
+        <PostSkeleton />
+      ) : isError || !post ? (
+        <Card>
+          <ErrorState error={error ?? { message: "This post is no longer available." }} onRetry={refetch} />
+        </Card>
+      ) : (
+        <Card as="article" className="overflow-hidden">
+          <PostHeader user={post.user} createdAt={post.createdAt} isOwner={isOwner} />
 
-        <PostActions
-          postId={post._id}
-          isLiked={isLiked}
-          likesCount={post.likesCount}
-          commentsCount={post.commentsCount}
-          isLiking={like.isPending}
-          onLike={() => like.mutate(post._id)}
-          onShare={() => shareLink({ title: post.user?.name, path: `/posts/${post._id}` })}
-        />
+          <PostContent post={post} linkImage={false} large />
 
-        {post.body && (
-          <p className="px-3 pt-2 text-sm whitespace-pre-line break-words">
-            <span className="font-semibold mr-1">{post.user?.name}</span>
-            {post.body}
-          </p>
-        )}
+          <div className="mt-2 border-b border-border">
+            <PostActions
+              postId={post._id}
+              isLiked={isLiked}
+              likesCount={post.likesCount}
+              commentsCount={post.commentsCount}
+              isLiking={like.isPending}
+              onLike={() => like.mutate(post._id)}
+              onShare={() => shareLink({ title: post.user?.name, path: `/posts/${post._id}` })}
+            />
+          </div>
 
-        <section aria-label="Comments" className="pt-2">
-          {commentsLoading ? (
-            <p className="px-3 py-2 text-sm text-gray-400">Loading comments...</p>
-          ) : comments.length === 0 ? (
-            <p className="px-3 py-2 text-sm text-gray-400">No comments yet. Start the conversation.</p>
-          ) : (
-            comments.map((comment) => <CommentItem key={comment._id} comment={comment} />)
-          )}
-        </section>
+          <section aria-label="Comments">
+            <h2 className="px-4 pt-4 text-sm font-semibold">Comments</h2>
+            {commentsLoading ? (
+              <CommentsSkeleton />
+            ) : comments.length === 0 ? (
+              <EmptyState
+                icon={MessagesSquare}
+                title="No comments yet"
+                description="Start the conversation."
+                className="py-8"
+              />
+            ) : (
+              <div className="py-1">
+                {comments.map((comment) => (
+                  <CommentItem key={comment._id} comment={comment} />
+                ))}
+              </div>
+            )}
+          </section>
 
-        <div className="border-t border-gray-200 mt-2">
-          <CommentForm postId={id} />
-        </div>
-      </article>
-    </div>
+          <div className="border-t border-border">
+            <CommentForm postId={id} />
+          </div>
+        </Card>
+      )}
+    </PageContainer>
   );
 }

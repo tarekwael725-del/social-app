@@ -1,18 +1,22 @@
 import { useState } from "react";
+import { motion } from "motion/react";
 import { Link } from "react-router-dom";
-import Swal from "sweetalert2";
 import { useAuth } from "../../hooks/useAuth";
 import { useDeletePost, useToggleBookmark, useToggleLike } from "../../hooks/usePostMutations";
 import { shareLink } from "../../lib/share";
 import CommentItem from "../comments/CommentItem";
+import Card from "../ui/Card";
+import ConfirmDialog from "../ui/ConfirmDialog";
 import EditPostModal from "./EditPostModal";
 import PostActions from "./PostActions";
+import PostContent from "./PostContent";
 import PostHeader from "./PostHeader";
 import PostMenu from "./PostMenu";
 
 export default function PostCard({ post }) {
   const { userId } = useAuth();
   const [isEditing, setIsEditing] = useState(false);
+  const [isConfirmingDelete, setIsConfirmingDelete] = useState(false);
 
   const like = useToggleLike();
   const bookmark = useToggleBookmark();
@@ -22,70 +26,63 @@ export default function PostCard({ post }) {
   const isOwner = post.user?._id === userId;
   const isLiked = Boolean(userId && post.likes?.includes(userId));
 
-  async function handleDelete() {
-    const { isConfirmed } = await Swal.fire({
-      title: "Delete this post?",
-      text: "This action cannot be undone.",
-      icon: "warning",
-      showCancelButton: true,
-      confirmButtonText: "Delete",
-      confirmButtonColor: "#ef4444",
-    });
-    if (isConfirmed) remove.mutate(post._id);
-  }
-
   return (
-    <article className="w-full max-w-md mx-auto bg-white border border-gray-200 rounded-md">
+    <Card
+      as={motion.article}
+      layout="position"
+      initial={{ opacity: 0, y: 12 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.25 }}
+      className="overflow-hidden"
+    >
       <PostHeader user={post.user} createdAt={post.createdAt} isOwner={isOwner}>
         <PostMenu
           isOwner={isOwner}
           isBookmarked={post.bookmarked}
           onEdit={() => setIsEditing(true)}
           onToggleBookmark={() => !bookmark.isPending && bookmark.mutate(post._id)}
-          onDelete={() => !remove.isPending && handleDelete()}
+          onDelete={() => setIsConfirmingDelete(true)}
         />
       </PostHeader>
 
-      {post.image && (
-        <Link to={postPath}>
-          <img src={post.image} alt="Post" loading="lazy" className="w-full aspect-square object-cover" />
-        </Link>
-      )}
+      <PostContent post={post} />
 
-      <PostActions
-        postId={post._id}
-        isLiked={isLiked}
-        likesCount={post.likesCount}
-        commentsCount={post.commentsCount}
-        isLiking={like.isPending}
-        onLike={() => like.mutate(post._id)}
-        onShare={() => shareLink({ title: post.user?.name, path: postPath })}
-      />
-
-      {post.body && (
-        <p className="px-3 pt-2 text-sm whitespace-pre-line break-words">
-          <span className="font-semibold mr-1">{post.user?.name}</span>
-          {post.body}
-        </p>
-      )}
-
-      {post.commentsCount > 0 && (
-        <Link to={postPath} className="block px-3 pt-1 text-sm text-gray-500 hover:underline">
-          View all {post.commentsCount} comments
-        </Link>
-      )}
+      <div className="mt-2">
+        <PostActions
+          postId={post._id}
+          isLiked={isLiked}
+          likesCount={post.likesCount}
+          commentsCount={post.commentsCount}
+          isLiking={like.isPending}
+          onLike={() => like.mutate(post._id)}
+          onShare={() => shareLink({ title: post.user?.name, path: postPath })}
+        />
+      </div>
 
       {post.topComment && (
-        <div className="pt-1">
-          <CommentItem comment={post.topComment} />
+        <div className="border-t border-border bg-background-secondary/60 px-1 py-1">
+          <CommentItem comment={post.topComment} compact />
+          {post.commentsCount > 1 && (
+            <Link to={postPath} className="block px-3 pb-2 text-xs font-medium text-muted hover:text-accent">
+              View all {post.commentsCount} comments
+            </Link>
+          )}
         </div>
       )}
-
-      <div className="pb-3" />
 
       {isOwner && isEditing && (
         <EditPostModal post={post} isOpen={isEditing} onClose={() => setIsEditing(false)} />
       )}
-    </article>
+
+      <ConfirmDialog
+        isOpen={isConfirmingDelete}
+        onClose={() => setIsConfirmingDelete(false)}
+        onConfirm={() => remove.mutate(post._id, { onSuccess: () => setIsConfirmingDelete(false) })}
+        isPending={remove.isPending}
+        title="Delete this post?"
+        description="This can't be undone. The post will be removed from your profile and the feed."
+        confirmLabel="Delete"
+      />
+    </Card>
   );
 }

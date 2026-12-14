@@ -1,4 +1,4 @@
-import toast from "react-hot-toast";
+import { toast } from "sonner";
 
 export async function shareLink({ title, path }) {
   const url = `${window.location.origin}${path}`;

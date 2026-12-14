@@ -1,5 +1,5 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import toast from "react-hot-toast";
+import { toast } from "sonner";
 import { updatePost } from "../../api/posts.api";
 import { getErrorMessage } from "../../lib/errors";
 import { queryKeys } from "../../lib/queryKeys";

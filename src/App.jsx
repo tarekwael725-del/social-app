@@ -1,8 +1,9 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { Toaster } from "react-hot-toast";
 import { RouterProvider } from "react-router-dom";
-import OfflineBanner from "./components/common/OfflineBanner";
+import OfflineBanner from "./components/ui/OfflineBanner";
+import Toaster from "./components/ui/Toaster";
 import AuthProvider from "./context/AuthProvider";
+import ThemeProvider from "./context/ThemeProvider";
 import { router } from "./router";
 
 const queryClient = new QueryClient({
@@ -17,12 +18,14 @@ const queryClient = new QueryClient({
 
 export default function App() {
   return (
-    <QueryClientProvider client={queryClient}>
-      <AuthProvider>
-        <OfflineBanner />
-        <RouterProvider router={router} />
-        <Toaster position="top-center" />
-      </AuthProvider>
-    </QueryClientProvider>
+    <ThemeProvider>
+      <QueryClientProvider client={queryClient}>
+        <AuthProvider>
+          <OfflineBanner />
+          <RouterProvider router={router} />
+          <Toaster />
+        </AuthProvider>
+      </QueryClientProvider>
+    </ThemeProvider>
   );
 }
