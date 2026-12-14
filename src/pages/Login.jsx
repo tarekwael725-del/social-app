@@ -1,16 +1,17 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useMutation } from "@tanstack/react-query";
+import { Mail } from "lucide-react";
 import { useForm } from "react-hook-form";
-import toast from "react-hot-toast";
-import { useLocation, useNavigate } from "react-router-dom";
+import { Link, useLocation, useNavigate } from "react-router-dom";
+import { toast } from "sonner";
 import { signIn } from "../api/auth.api";
-import PasswordField from "../components/common/PasswordField";
-import SubmitButton from "../components/common/SubmitButton";
-import TextField from "../components/common/TextField";
+import AuthHeading from "../components/layout/AuthHeading";
+import Button from "../components/ui/Button";
+import PasswordField from "../components/ui/PasswordField";
+import TextField from "../components/ui/TextField";
 import { useAuth } from "../hooks/useAuth";
 import { getErrorMessage } from "../lib/errors";
 import { loginSchema } from "../lib/validation";
-import AuthCard from "../components/layout/AuthCard";
 
 export default function Login() {
   const { login } = useAuth();
@@ -32,26 +33,38 @@ export default function Login() {
     mutationFn: signIn,
     onSuccess: ({ data }) => {
       login({ token: data.data.token, userId: data.data.user._id });
-      toast.success(data.message || "Welcome back!");
+      toast.success("Welcome back!");
       navigate(redirectTo, { replace: true });
     },
     onError: (error) => toast.error(getErrorMessage(error)),
   });
 
   return (
-    <AuthCard
-      subtitle="Log in to see posts from your friends."
-      footerText="Don't have an account?"
-      footerLinkText="Sign up"
-      footerLinkTo="/register"
-    >
-      <form onSubmit={handleSubmit((values) => mutate(values))} noValidate className="flex flex-col gap-3">
-        <TextField label="Email" type="email" autoComplete="email" error={errors.email} {...register("email")} />
-        <PasswordField label="Password" error={errors.password} {...register("password")} />
-        <SubmitButton isLoading={isPending} className="mt-2">
+    <>
+      <AuthHeading title="Welcome back" subtitle="Log in to see what your friends are sharing." />
+
+      <form onSubmit={handleSubmit((values) => mutate(values))} noValidate className="space-y-4">
+        <TextField
+          label="Email"
+          type="email"
+          icon={Mail}
+          autoComplete="email"
+          placeholder="you@example.com"
+          error={errors.email}
+          {...register("email")}
+        />
+        <PasswordField label="Password" placeholder="Your password" error={errors.password} {...register("password")} />
+        <Button type="submit" variant="gradient" size="lg" isLoading={isPending} className="w-full">
           Log in
-        </SubmitButton>
+        </Button>
       </form>
-    </AuthCard>
+
+      <p className="mt-8 text-center text-sm text-muted">
+        Don't have an account?{" "}
+        <Link to="/register" className="font-semibold text-accent hover:underline">
+          Sign up
+        </Link>
+      </p>
+    </>
   );
 }

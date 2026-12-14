@@ -10,18 +10,21 @@ The app is a frontend only. It talks to the public [Route Posts API](https://rou
 - **Feed:** browse posts, create posts with text and an image preview, edit or delete your own posts.
 - **Interactions:** like, save (bookmark), comment with text or an image, share links.
 - **Profiles:** your profile with a photo upload and a saved-posts tab; other users' profiles with Follow and Unfollow.
+- **Design:** light and dark themes (or follow the system), responsive layout with a desktop sidebar and a mobile tab bar, smooth animations, skeleton loaders, and Arabic/RTL text support.
 - **Quality:** form validation with Zod, accessible forms and controls, an offline banner and route-level code splitting.
 
 ## Tech stack
 
 | Concern | Library |
 | --- | --- |
-| UI | React 19, Tailwind CSS 4, HeroUI, DaisyUI |
+| UI | React 19, Tailwind CSS 4, HeroUI |
+| Animation and icons | Motion, Lucide |
 | Routing | React Router 7 (lazy routes) |
 | Server state | TanStack Query 5 |
 | HTTP | Axios (shared client with interceptors) |
 | Forms | React Hook Form + Zod |
-| Feedback | react-hot-toast, SweetAlert2 |
+| Feedback | Sonner (toasts) |
+| Fonts | Inter, Noto Sans Arabic (self-hosted via Fontsource) |
 | Tooling | Vite 8, ESLint 10 |
 
 ## Getting started
@@ -53,18 +56,24 @@ src/
 ├── api/            # API client (axios instance + interceptors) and endpoint functions
 ├── components/
 │   ├── comments/   # CommentItem, CommentForm
-│   ├── common/     # Reusable UI: fields, buttons, avatar, loader, error state
-│   ├── layout/     # Layout, Navbar, Footer, AuthCard
-│   ├── posts/      # PostCard, CreatePost, EditPostModal, shared PostFormModal
-│   ├── profile/    # ProfileHeader, PostGrid, PostDialog
-│   └── routes/     # ProtectedRoute and GuestRoute guards
-├── context/        # AuthContext + AuthProvider
-├── hooks/          # useAuth, useCurrentUser, post mutations, useObjectUrl
-├── lib/            # Config, session storage, query keys, validation schemas, helpers
+│   ├── layout/     # AppLayout (Sidebar, MobileHeader, BottomNav), AuthLayout, PageContainer
+│   ├── posts/      # PostCard, LikeButton, PostMenu, composer modals, skeleton
+│   ├── profile/    # ProfileHeader, ProfileTabs, PostGrid, PostDialog, skeleton
+│   ├── routes/     # ProtectedRoute and GuestRoute guards
+│   └── ui/         # Design system: Button, Card, TextField, Skeleton, EmptyState, ConfirmDialog...
+├── context/        # Auth, Theme and Composer providers
+├── hooks/          # useAuth, useTheme, useComposer, useCurrentUser, post mutations
+├── lib/            # cn(), theme, config, session, query keys, validation, helpers
 ├── pages/          # One file per route
 ├── router.jsx      # Route table
 └── App.jsx         # Providers
 ```
+
+## Styling
+
+The design is built on HeroUI's semantic color tokens (`bg-surface`, `text-muted`, `bg-accent`...), so every component adapts to dark mode automatically. The brand color and gradient live in `src/index.css`.
+
+A detailed guide (in Arabic) explains the design system, dark mode, animations and how to extend them: **[docs/STYLING_GUIDE.md](docs/STYLING_GUIDE.md)**.
 
 ## Routes
 

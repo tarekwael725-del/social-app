@@ -1,24 +1,24 @@
 import { Link } from "react-router-dom";
 import { fromNow } from "../../lib/dayjs";
-import UserAvatar from "../common/UserAvatar";
+import UserAvatar from "../ui/UserAvatar";
 
 export default function PostHeader({ user, createdAt, isOwner, children }) {
   const profilePath = isOwner ? "/profile" : `/profile/${user?._id}`;
 
   return (
-    <div className="flex items-center gap-3 px-3 py-3">
-      <Link to={profilePath} aria-label={`View ${user?.name ?? "user"}'s profile`}>
-        <UserAvatar user={user} ring />
+    <div className="flex items-center gap-3 px-4 pt-4">
+      <Link to={profilePath} aria-label={`View ${user?.name ?? "user"}'s profile`} className="rounded-full">
+        <UserAvatar user={user} size="md" />
       </Link>
-      <div className="flex items-center gap-2 min-w-0">
-        <Link to={profilePath} className="font-semibold text-sm truncate hover:underline">
+      <div className="min-w-0 flex-1 leading-tight">
+        <Link to={profilePath} className="block truncate text-[15px] font-semibold hover:underline">
           {user?.name}
         </Link>
-        <time dateTime={createdAt} className="text-gray-400 text-xs shrink-0">
-          • {fromNow(createdAt)}
+        <time dateTime={createdAt} className="text-xs text-muted">
+          {fromNow(createdAt)}
         </time>
       </div>
-      {children && <div className="ml-auto">{children}</div>}
+      {children}
     </div>
   );
 }

@@ -1,8 +1,8 @@
 import { useCallback, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import toast from "react-hot-toast";
-import { FaRegBookmark, FaTableCells } from "react-icons/fa6";
+import { Bookmark, Grid3x3, ImagePlus } from "lucide-react";
 import { Navigate, useParams } from "react-router-dom";
+import { toast } from "sonner";
 import {
   getBookmarks,
   getMyProfile,
@@ -11,25 +11,42 @@ import {
   toggleFollow,
   uploadProfilePhoto,
 } from "../api/users.api";
-import ErrorState from "../components/common/ErrorState";
-import Loader from "../components/common/Loader";
-import CreatePost from "../components/posts/CreatePost";
+import PageContainer from "../components/layout/PageContainer";
 import PostDialog from "../components/profile/PostDialog";
 import PostGrid from "../components/profile/PostGrid";
 import ProfileHeader from "../components/profile/ProfileHeader";
+import ProfileSkeleton from "../components/profile/ProfileSkeleton";
+import ProfileTabs from "../components/profile/ProfileTabs";
+import Button from "../components/ui/Button";
+import Card from "../components/ui/Card";
+import EmptyState from "../components/ui/EmptyState";
+import ErrorState from "../components/ui/ErrorState";
+import Skeleton from "../components/ui/Skeleton";
 import { useAuth } from "../hooks/useAuth";
+import { useComposer } from "../hooks/useComposer";
 import { getErrorMessage } from "../lib/errors";
 import { queryKeys } from "../lib/queryKeys";
 import { shareLink } from "../lib/share";
 
 const TABS = [
-  { id: "posts", label: "POSTS", icon: FaTableCells, ownerOnly: false },
-  { id: "saved", label: "SAVED", icon: FaRegBookmark, ownerOnly: true },
+  { id: "posts", label: "Posts", icon: Grid3x3 },
+  { id: "saved", label: "Saved", icon: Bookmark },
 ];
+
+function GridSkeleton() {
+  return (
+    <div className="grid grid-cols-3 gap-1 sm:gap-2">
+      {Array.from({ length: 6 }, (_, i) => (
+        <Skeleton key={i} className="aspect-square rounded-xl" />
+      ))}
+    </div>
+  );
+}
 
 export default function Profile() {
   const { id } = useParams();
   const { userId: myId } = useAuth();
+  const { openComposer } = useComposer();
   const isMe = !id || id === myId;
 
   const queryClient = useQueryClient();
@@ -37,19 +54,13 @@ export default function Profile() {
   const [selectedPostId, setSelectedPostId] = useState(null);
   const closeDialog = useCallback(() => setSelectedPostId(null), []);
 
-  const {
-    data: user,
-    isLoading,
-    isError,
-    error,
-    refetch,
-  } = useQuery({
+  const { data: user, isLoading, isError, error, refetch } = useQuery({
     queryKey: isMe ? queryKeys.profile.me() : queryKeys.profile.byId(id),
     queryFn: () => (isMe ? getMyProfile() : getUserProfile(id)),
     select: (res) => res?.data?.data?.user,
   });
 
-  const { data: posts = [] } = useQuery({
+  const { data: posts = [], isLoading: postsLoading } = useQuery({
     queryKey: queryKeys.posts.byUser(user?._id),
     queryFn: () => getUserPosts(user._id),
     select: (res) => res?.data?.data?.posts ?? [],
@@ -79,13 +90,30 @@ export default function Profile() {
     onError: (err) => toast.error(getErrorMessage(err)),
   });
 
-  // Visiting /profile/<my id> should show the editable version of my profile.
+  // Visiting /profile/<my id> shows the editable version of my profile.
   if (id && id === myId) return <Navigate to="/profile" replace />;
-  if (isLoading) return <Loader />;
-  if (isError) return <ErrorState error={error} onRetry={refetch} />;
+
+  if (isLoading) {
+    return (
+      <PageContainer>
+        <ProfileSkeleton />
+      </PageContainer>
+    );
+  }
+
+  if (isError) {
+    return (
+      <PageContainer>
+        <Card>
+          <ErrorState error={error} onRetry={refetch} />
+        </Card>
+      </PageContainer>
+    );
+  }
 
   const isFollowing = Boolean(user?.followers?.some((follower) => (follower?._id ?? follower) === myId));
   const list = tab === "saved" ? bookmarks : posts;
+  const listLoading = tab === "saved" ? bookmarksLoading : postsLoading;
   const selectedPost = selectedPostId ? list.find((post) => post._id === selectedPostId) : null;
 
   function handlePhotoSelected(file) {
@@ -94,8 +122,36 @@ export default function Profile() {
     uploadPhoto.mutate(formData);
   }
 
+  let content;
+  if (listLoading) {
+    content = <GridSkeleton />;
+  } else if (list.length === 0 && tab === "saved") {
+    content = (
+      <Card>
+        <EmptyState
+          icon={Bookmark}
+          title="No saved posts"
+          description="Save posts from the menu on any post to find them here."
+        />
+      </Card>
+    );
+  } else if (list.length === 0) {
+    content = (
+      <Card>
+        <EmptyState
+          icon={ImagePlus}
+          title="No posts yet"
+          description={isMe ? "Share your first photo or thought." : "When they post, you'll see it here."}
+          action={isMe && <Button onClick={openComposer}>Create your first post</Button>}
+        />
+      </Card>
+    );
+  } else {
+    content = <PostGrid posts={list} onSelect={(post) => setSelectedPostId(post._id)} />;
+  }
+
   return (
-    <div className="max-w-3xl mx-auto px-4 py-6">
+    <PageContainer className="space-y-4">
       <ProfileHeader
         user={user}
         postsCount={posts.length}
@@ -108,38 +164,11 @@ export default function Profile() {
         onShare={() => shareLink({ title: user?.name, path: `/profile/${user?._id ?? ""}` })}
       />
 
-      <div role="tablist" className="border-t border-gray-300 flex justify-center gap-12 text-xs font-semibold tracking-widest">
-        {TABS.filter((t) => isMe || !t.ownerOnly).map(({ id: tabId, label, icon: Icon }) => (
-          <button
-            key={tabId}
-            type="button"
-            role="tab"
-            aria-selected={tab === tabId}
-            onClick={() => setTab(tabId)}
-            className={`flex items-center gap-2 py-3 -mt-px ${tab === tabId ? "border-t border-black" : "text-gray-400"}`}
-          >
-            <Icon /> {label}
-          </button>
-        ))}
-      </div>
+      {isMe && <ProfileTabs tabs={TABS} active={tab} onChange={setTab} />}
 
-      {isMe && tab === "posts" && (
-        <div className="pt-4">
-          <CreatePost />
-        </div>
-      )}
+      {content}
 
-      {tab === "saved" && bookmarksLoading ? (
-        <Loader />
-      ) : (
-        <PostGrid
-          posts={list}
-          emptyMessage={tab === "saved" ? "No saved posts yet" : "No posts yet"}
-          onSelect={(post) => setSelectedPostId(post._id)}
-        />
-      )}
-
-      {selectedPost && <PostDialog post={selectedPost} onClose={closeDialog} />}
-    </div>
+      <PostDialog post={selectedPost} onClose={closeDialog} />
+    </PageContainer>
   );
 }

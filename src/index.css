@@ -1,6 +1,98 @@
+/* ==========================================================================
+   Global styles
+   1. Libraries  2. Dark mode switch  3. Design tokens  4. Base styles
+   ========================================================================== */
+
+/* 1. Libraries -------------------------------------------------------------- */
 @import "tailwindcss";
 @import "@heroui/styles";
+@import "@fontsource-variable/inter";
+@import "@fontsource-variable/noto-sans-arabic";
 
-@plugin "daisyui" {
-  themes: light --default;
+/* 2. Dark mode: `dark:` classes apply when <html> has the "dark" class.
+      ThemeProvider (src/context/ThemeProvider.jsx) adds or removes it. */
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* 3. Design tokens ----------------------------------------------------------
+   HeroUI already gives us semantic colors that switch with the theme:
+     bg-background   page background        bg-surface      cards
+     text-foreground main text              text-muted      secondary text
+     border-border   borders                bg-default      neutral fills
+     bg-accent       brand color            bg-danger       destructive
+   We only override the brand (accent) and add a brand gradient. */
+@theme {
+  --font-sans: "Inter Variable", "Noto Sans Arabic Variable", ui-sans-serif, system-ui, sans-serif;
+
+  --color-brand-from: oklch(0.58 0.24 293); /* violet */
+  --color-brand-to: oklch(0.66 0.24 354); /* pink   */
+  --color-like: oklch(0.63 0.24 17); /* heart red */
+
+  --animate-shimmer: shimmer 1.6s ease-in-out infinite;
+
+  @keyframes shimmer {
+    0% {
+      background-position: 200% 0;
+    }
+    100% {
+      background-position: -200% 0;
+    }
+  }
+}
+
+:root,
+.light {
+  --accent: oklch(0.56 0.24 293);
+  --accent-foreground: oklch(0.99 0 0);
+  --radius: 0.75rem;
+}
+
+.dark {
+  --accent: oklch(0.7 0.18 293);
+  --accent-foreground: oklch(0.18 0.02 293);
+  --background: oklch(0.15 0.008 285);
+  --surface: oklch(0.2 0.009 285);
+}
+
+/* 4. Base styles ------------------------------------------------------------ */
+@layer base {
+  html {
+    color-scheme: light;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  html.dark {
+    color-scheme: dark;
+  }
+
+  body {
+    @apply bg-background text-foreground font-sans antialiased;
+  }
+
+  ::selection {
+    @apply bg-accent/25;
+  }
+
+  :focus-visible {
+    @apply outline-2 outline-offset-2 outline-accent;
+  }
+}
+
+/* Reusable brand gradient helpers */
+@utility bg-brand-gradient {
+  background-image: linear-gradient(135deg, var(--color-brand-from), var(--color-brand-to));
+}
+
+@utility text-brand-gradient {
+  background-image: linear-gradient(135deg, var(--color-brand-from), var(--color-brand-to));
+  background-clip: text;
+  color: transparent;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
 }

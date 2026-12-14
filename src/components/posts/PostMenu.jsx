@@ -1,7 +1,5 @@
-import { Button, Dropdown, Header, Label, Separator } from "@heroui/react";
-import { BsThreeDotsVertical } from "react-icons/bs";
-import { FaBookmark, FaPen, FaRegBookmark } from "react-icons/fa";
-import { MdDelete } from "react-icons/md";
+import { Dropdown, Label, Separator } from "@heroui/react";
+import { Bookmark, BookmarkCheck, Ellipsis, Pencil, Trash2 } from "lucide-react";
 
 export default function PostMenu({ isOwner, isBookmarked, onEdit, onToggleBookmark, onDelete }) {
   function handleAction(key) {
@@ -12,41 +10,30 @@ export default function PostMenu({ isOwner, isBookmarked, onEdit, onToggleBookma
 
   return (
     <Dropdown>
-      <Button isIconOnly aria-label="Post options" variant="ghost">
-        <BsThreeDotsVertical />
-      </Button>
-      <Dropdown.Popover>
+      <Dropdown.Trigger
+        aria-label="Post options"
+        className="grid size-9 place-items-center rounded-full text-muted outline-none transition hover:bg-default hover:text-foreground cursor-pointer"
+      >
+        <Ellipsis className="size-5" />
+      </Dropdown.Trigger>
+      <Dropdown.Popover placement="bottom end" className="min-w-48">
         <Dropdown.Menu onAction={handleAction}>
-          <Dropdown.Section>
-            <Header>Actions</Header>
-            {isOwner && (
-              <Dropdown.Item id="edit" textValue="Edit post">
-                <div className="flex items-center justify-between gap-4 w-full">
-                  <Label>Edit post</Label>
-                  <FaPen />
-                </div>
-              </Dropdown.Item>
-            )}
-            <Dropdown.Item id="bookmark" textValue={isBookmarked ? "Unsave post" : "Save post"}>
-              <div className="flex items-center justify-between gap-4 w-full">
-                <Label>{isBookmarked ? "Unsave post" : "Save post"}</Label>
-                {isBookmarked ? <FaBookmark /> : <FaRegBookmark />}
-              </div>
-            </Dropdown.Item>
-          </Dropdown.Section>
-
+          <Dropdown.Item id="bookmark" textValue={isBookmarked ? "Remove from saved" : "Save post"}>
+            {isBookmarked ? <BookmarkCheck className="size-4 text-accent" /> : <Bookmark className="size-4 text-muted" />}
+            <Label>{isBookmarked ? "Remove from saved" : "Save post"}</Label>
+          </Dropdown.Item>
           {isOwner && (
-            <>
-              <Separator />
-              <Dropdown.Section>
-                <Dropdown.Item id="delete" textValue="Delete post" variant="danger">
-                  <div className="flex items-center justify-between gap-4 w-full">
-                    <Label>Delete post</Label>
-                    <MdDelete />
-                  </div>
-                </Dropdown.Item>
-              </Dropdown.Section>
-            </>
+            <Dropdown.Item id="edit" textValue="Edit post">
+              <Pencil className="size-4 text-muted" />
+              <Label>Edit post</Label>
+            </Dropdown.Item>
+          )}
+          {isOwner && <Separator />}
+          {isOwner && (
+            <Dropdown.Item id="delete" textValue="Delete post" variant="danger">
+              <Trash2 className="size-4" />
+              <Label>Delete post</Label>
+            </Dropdown.Item>
           )}
         </Dropdown.Menu>
       </Dropdown.Popover>

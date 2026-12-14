@@ -1,28 +1,28 @@
-import { forwardRef, useState } from "react";
-import { FaEye, FaEyeSlash } from "react-icons/fa";
+import { useState } from "react";
+import { Eye, EyeOff, LockKeyhole } from "lucide-react";
 import TextField from "./TextField";
 
-const PasswordField = forwardRef(function PasswordField(props, ref) {
+export default function PasswordField({ ref, ...props }) {
   const [visible, setVisible] = useState(false);
+  const Icon = visible ? EyeOff : Eye;
 
   return (
     <TextField
       ref={ref}
       type={visible ? "text" : "password"}
       autoComplete="current-password"
+      icon={LockKeyhole}
       endAdornment={
         <button
           type="button"
           onClick={() => setVisible((v) => !v)}
           aria-label={visible ? "Hide password" : "Show password"}
-          className="text-gray-500 hover:text-black transition"
+          className="grid size-8 place-items-center rounded-lg text-muted transition hover:bg-default hover:text-foreground"
         >
-          {visible ? <FaEyeSlash /> : <FaEye />}
+          <Icon className="size-4" />
         </button>
       }
       {...props}
     />
   );
-});
-
-export default PasswordField;
+}
