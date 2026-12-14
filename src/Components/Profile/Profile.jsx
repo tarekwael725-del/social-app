@@ -1,4 +1,3 @@
-// src/Components/Profile/Profile.jsx
 import { useState } from "react";
 import { useParams } from "react-router-dom";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
@@ -180,7 +179,6 @@ export default function Profile() {
           </div>
         </div>
 
-        {/* Tabs */}
         <div className="border-t border-gray-300 flex justify-center gap-12 text-xs font-semibold tracking-widest">
           <button
             onClick={() => setTab("posts")}
@@ -208,7 +206,6 @@ export default function Profile() {
           </div>
         )}
 
-        {/* Grid: 3 في الصف */}
         {list.length === 0 ? (
           <p className="text-center text-gray-500 py-16">
             {tab === "saved" ? "No saved posts yet" : "No posts yet"}
@@ -236,7 +233,6 @@ export default function Profile() {
         )}
       </div>
 
-      {/* Post modal */}
       {openedPost && (
         <div
           className="fixed inset-0 z-50 bg-black/60 flex justify-center items-start overflow-y-auto px-4 py-10"

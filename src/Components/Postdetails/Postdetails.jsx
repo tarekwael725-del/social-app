@@ -72,7 +72,6 @@ export default function Postdetails() {
           </div>
         </div>
 
-        {/* Image */}
         {data?.image ? (
           <img
             src={data.image}
