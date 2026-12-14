@@ -3,7 +3,7 @@ import { cn } from "../../lib/cn";
 import FieldError from "./FieldError";
 
 export const inputClassName =
-  "w-full h-11 rounded-xl border border-border bg-background px-3.5 text-sm text-foreground " +
+  "block w-full min-w-0 h-11 rounded-xl border border-border bg-background px-3.5 text-sm text-foreground " +
   "placeholder:text-muted outline-none transition " +
   "hover:border-border-secondary focus:border-accent focus:ring-4 focus:ring-accent/15 " +
   "aria-invalid:border-danger aria-invalid:focus:ring-danger/15";

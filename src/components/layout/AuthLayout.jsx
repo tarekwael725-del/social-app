@@ -14,7 +14,7 @@ const FEATURES = [
 /** Split-screen layout for the login and register pages. */
 export default function AuthLayout() {
   return (
-    <div className="grid min-h-dvh lg:grid-cols-2">
+    <div className="grid min-h-dvh grid-cols-1 lg:grid-cols-2">
       <section className="relative hidden overflow-hidden bg-brand-gradient p-12 text-white lg:flex lg:flex-col lg:justify-between">
         <div aria-hidden="true" className="absolute -right-24 -top-24 size-96 rounded-full bg-white/10 blur-3xl" />
         <div aria-hidden="true" className="absolute -bottom-32 -left-20 size-96 rounded-full bg-black/10 blur-3xl" />
@@ -46,7 +46,7 @@ export default function AuthLayout() {
         <p className="relative text-sm text-white/70">© {new Date().getFullYear()} Social App</p>
       </section>
 
-      <section className="relative flex items-center justify-center px-5 py-12 sm:px-8">
+      <section className="relative flex min-w-0 items-center justify-center px-5 py-12 sm:px-8">
         <ThemeToggle className="absolute right-4 top-4" />
         <motion.div
           initial={{ opacity: 0, y: 12 }}
