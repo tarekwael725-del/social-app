@@ -2,6 +2,7 @@ import { useId } from "react";
 import { Camera, Check, Share2, UserPlus } from "lucide-react";
 import Button from "../ui/Button";
 import Card from "../ui/Card";
+import SafeImage from "../ui/SafeImage";
 import Spinner from "../ui/Spinner";
 import UserAvatar from "../ui/UserAvatar";
 
@@ -27,8 +28,12 @@ export default function ProfileHeader({
   return (
     <Card className="overflow-hidden">
       {/* Cover banner */}
-      <div className="relative h-32 bg-brand-gradient sm:h-44">
-        <div aria-hidden="true" className="absolute inset-0 bg-[radial-gradient(circle_at_20%_20%,rgba(255,255,255,0.25),transparent_45%)]" />
+      <div className="relative h-32 overflow-hidden bg-brand-gradient sm:h-44">
+        {user?.cover ? (
+          <SafeImage src={user.cover} alt="" className="size-full object-cover" />
+        ) : (
+          <div aria-hidden="true" className="absolute inset-0 bg-[radial-gradient(circle_at_20%_20%,rgba(255,255,255,0.25),transparent_45%)]" />
+        )}
       </div>
 
       <div className="px-5 pb-5 sm:px-6">

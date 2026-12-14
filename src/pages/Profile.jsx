@@ -54,11 +54,12 @@ export default function Profile() {
   const [selectedPostId, setSelectedPostId] = useState(null);
   const closeDialog = useCallback(() => setSelectedPostId(null), []);
 
-  const { data: user, isLoading, isError, error, refetch } = useQuery({
+  const { data: profile, isLoading, isError, error, refetch } = useQuery({
     queryKey: isMe ? queryKeys.profile.me() : queryKeys.profile.byId(id),
     queryFn: () => (isMe ? getMyProfile() : getUserProfile(id)),
-    select: (res) => res?.data?.data?.user,
+    select: (res) => res?.data?.data,
   });
+  const user = profile?.user;
 
   const { data: posts = [], isLoading: postsLoading } = useQuery({
     queryKey: queryKeys.posts.byUser(user?._id),
@@ -111,7 +112,9 @@ export default function Profile() {
     );
   }
 
-  const isFollowing = Boolean(user?.followers?.some((follower) => (follower?._id ?? follower) === myId));
+  // The API sends isFollowing for other users; fall back to the followers list.
+  const isFollowing =
+    profile?.isFollowing ?? Boolean(user?.followers?.some((follower) => (follower?._id ?? follower) === myId));
   const list = tab === "saved" ? bookmarks : posts;
   const listLoading = tab === "saved" ? bookmarksLoading : postsLoading;
   const selectedPost = selectedPostId ? list.find((post) => post._id === selectedPostId) : null;

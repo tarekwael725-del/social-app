@@ -9,6 +9,7 @@ import Card from "../ui/Card";
 import ConfirmDialog from "../ui/ConfirmDialog";
 import EditPostModal from "./EditPostModal";
 import PostActions from "./PostActions";
+import PostContent from "./PostContent";
 import PostHeader from "./PostHeader";
 import PostMenu from "./PostMenu";
 
@@ -44,22 +45,7 @@ export default function PostCard({ post }) {
         />
       </PostHeader>
 
-      {post.body && (
-        <p dir="auto" className="whitespace-pre-line break-words px-4 pt-3 text-[15px] leading-relaxed">
-          {post.body}
-        </p>
-      )}
-
-      {post.image && (
-        <Link to={postPath} className="mt-3 block px-4">
-          <img
-            src={post.image}
-            alt="Post"
-            loading="lazy"
-            className="max-h-[560px] w-full rounded-xl border border-border object-cover transition hover:brightness-95"
-          />
-        </Link>
-      )}
+      <PostContent post={post} />
 
       <div className="mt-2">
         <PostActions

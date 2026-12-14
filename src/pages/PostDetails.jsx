@@ -7,6 +7,7 @@ import CommentForm from "../components/comments/CommentForm";
 import CommentItem from "../components/comments/CommentItem";
 import PageContainer from "../components/layout/PageContainer";
 import PostActions from "../components/posts/PostActions";
+import PostContent from "../components/posts/PostContent";
 import PostHeader from "../components/posts/PostHeader";
 import PostSkeleton from "../components/posts/PostSkeleton";
 import Button from "../components/ui/Button";
@@ -69,16 +70,7 @@ export default function PostDetails() {
         <Card as="article" className="overflow-hidden">
           <PostHeader user={post.user} createdAt={post.createdAt} isOwner={isOwner} />
 
-          {post.body && (
-            <p dir="auto" className="whitespace-pre-line break-words px-4 pt-3 text-base leading-relaxed">
-              {post.body}
-            </p>
-          )}
-          {post.image && (
-            <div className="mt-3 px-4">
-              <img src={post.image} alt="Post" className="w-full rounded-xl border border-border object-cover" />
-            </div>
-          )}
+          <PostContent post={post} linkImage={false} large />
 
           <div className="mt-2 border-b border-border">
             <PostActions

@@ -1,5 +1,6 @@
 import { fromNow } from "../../lib/dayjs";
 import { cn } from "../../lib/cn";
+import SafeImage from "../ui/SafeImage";
 import UserAvatar from "../ui/UserAvatar";
 
 export default function CommentItem({ comment, compact = false }) {
@@ -18,7 +19,7 @@ export default function CommentItem({ comment, compact = false }) {
           )}
         </div>
         {comment.image && (
-          <img
+          <SafeImage
             src={comment.image}
             alt="Comment attachment"
             loading="lazy"
