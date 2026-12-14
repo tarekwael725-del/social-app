@@ -1,7 +1,6 @@
 @import "tailwindcss";
-@plugin "daisyui";
-@import "@heroui/styles"; 
+@import "@heroui/styles";
+
 @plugin "daisyui" {
-  themes: light --default, dark;
+  themes: light --default;
 }
-@custom-variant dark (&:where([data-theme=dark], [data-theme=dark] *));
