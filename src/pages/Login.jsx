@@ -10,7 +10,7 @@ import Button from "../components/ui/Button";
 import PasswordField from "../components/ui/PasswordField";
 import TextField from "../components/ui/TextField";
 import { useAuth } from "../hooks/useAuth";
-import { getErrorMessage } from "../lib/errors";
+import { getErrorMessage, isClientError } from "../lib/errors";
 import { loginSchema } from "../lib/validation";
 
 export default function Login() {
@@ -36,7 +36,9 @@ export default function Login() {
       toast.success("Welcome back!");
       navigate(redirectTo, { replace: true });
     },
-    onError: (error) => toast.error(getErrorMessage(error)),
+    // Never tell the user which part was wrong: any rejected sign-in gets the same message.
+    onError: (error) =>
+      toast.error(isClientError(error) ? "Incorrect email or password." : getErrorMessage(error)),
   });
 
   return (

@@ -1,7 +1,7 @@
 import { z } from "zod";
 
 const STRONG_PASSWORD = /^(?=.*[A-Z])(?=.*[a-z])(?=.*[0-9])(?=.*[#?!@$%^&*-]).{8,}$/;
-const STRONG_PASSWORD_MESSAGE =
+export const STRONG_PASSWORD_MESSAGE =
   "Password must be at least 8 characters and include uppercase, lowercase, a number and a special character";
 
 const strongPassword = z.string().regex(STRONG_PASSWORD, STRONG_PASSWORD_MESSAGE);
