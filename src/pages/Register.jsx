@@ -67,6 +67,9 @@ export default function Register() {
           icon={AtSign}
           autoComplete="username"
           placeholder="your_username"
+          autoCapitalize="none"
+          autoCorrect="off"
+          spellCheck={false}
           error={errors.username}
           {...register("username")}
         />
@@ -81,7 +84,7 @@ export default function Register() {
         />
 
         <div className="grid grid-cols-2 gap-3">
-          <div>
+          <div className="min-w-0">
             <label htmlFor={dobId} className="mb-1.5 block text-sm font-medium">
               Date of birth
             </label>
@@ -90,12 +93,13 @@ export default function Register() {
               type="date"
               max={today}
               aria-invalid={Boolean(errors.dateOfBirth)}
-              className={inputClassName}
+              // iOS Safari gives date inputs a native width and centered text; reset both.
+              className={cn(inputClassName, "appearance-none [&::-webkit-date-and-time-value]:text-left")}
               {...register("dateOfBirth")}
             />
             <FieldError error={errors.dateOfBirth} />
           </div>
-          <div>
+          <div className="min-w-0">
             <label htmlFor={genderId} className="mb-1.5 block text-sm font-medium">
               Gender
             </label>

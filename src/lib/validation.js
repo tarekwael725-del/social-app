@@ -1,7 +1,7 @@
 import { z } from "zod";
 
 const STRONG_PASSWORD = /^(?=.*[A-Z])(?=.*[a-z])(?=.*[0-9])(?=.*[#?!@$%^&*-]).{8,}$/;
-const STRONG_PASSWORD_MESSAGE =
+export const STRONG_PASSWORD_MESSAGE =
   "Password must be at least 8 characters and include uppercase, lowercase, a number and a special character";
 
 const strongPassword = z.string().regex(STRONG_PASSWORD, STRONG_PASSWORD_MESSAGE);
@@ -21,6 +21,8 @@ export const registerSchema = z
     username: z
       .string()
       .trim()
+      // Phones capitalize the first letter; usernames are always lowercase.
+      .toLowerCase()
       .min(3, "Username must be at least 3 characters")
       .max(30, "Username must be at most 30 characters")
       .regex(/^[a-z0-9_]+$/, "Use lowercase letters, numbers and underscores only"),
